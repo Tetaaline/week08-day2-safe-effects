@@ -1,5 +1,6 @@
 import { useState } from "react"
 import TimerCounter from "./components/TimerCounter.jsx"
+import WindowWidth from "./components/WindowWidth.jsx"
 
 function App() {
   const [showWidgets, setShowWidgets] = useState(true)
@@ -19,6 +20,7 @@ function App() {
       {showWidgets && (
         <div className="grid gap-6 md:grid-cols-2">
           <TimerCounter />
+          <WindowWidth />
         </div>
       )}
     </main>
