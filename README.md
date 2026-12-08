@@ -1,16 +1,36 @@
-# React + Vite
+# Fix the leaky effects — Safe Effects Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Class session: Week 8, Day 2 (Tuesday): useEffect Cleanup & Dependency Arrays
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Part 1:** [FIXES.md](FIXES.md) shows six broken Effects (A–F), explains each bug in plain words, and gives the fixed code. It ends with a "Round A" prediction of the cleanup order.
+- **Part 2 — Safe Effects Dashboard:**
+  - A **Show/Hide** button that mounts and unmounts the counter and the width display.
+  - `TimerCounter`: counts up every second with `setInterval` and `setCount((c) => c + 1)`, and stops with `clearInterval` when hidden.
+  - `WindowWidth`: shows the window width with a named `handleResize` that is removed in the cleanup, so it only updates while visible.
+  - `UserSelector`: buttons for users 1–5 that fetch from JSONPlaceholder with an `AbortController`. It shows Loading, Error and Success states.
+  - Every Effect logs "setup" and "cleanup" in the console, and has an honest dependency array (`[]` for the timer and resize listener, `[userId]` for the fetch).
 
-## React Compiler
+## How StrictMode helps check the cleanup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+`main.jsx` wraps the app in `<StrictMode>`. In development, React mounts each component, unmounts it, and mounts it again straight away, so every Effect runs **setup → cleanup → setup**. In the console I see "TimerCounter: setup", "TimerCounter: cleanup", "TimerCounter: setup". If my cleanup were missing or wrong, I would see two timers counting twice as fast, or two resize listeners. Because the cleanup is correct, the counter goes up by exactly 1 each second. This only happens in development.
 
-## Expanding the Oxlint configuration
+## How the old request is handled when switching users quickly
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Each time `userId` changes, the Effect's cleanup runs first and calls `controller.abort()` on the previous request. That request then fails with an `AbortError`, which I catch and ignore. The console shows "ignored the old request for user X", and it never calls `setUser`. Only the newest request can update the screen, so I never see user 1's details while user 2 is selected.
+
+To see it: in DevTools → Network, set throttling to **3G**, then click User 1, 2, 3 quickly. The older requests show as "(canceled)".
+
+## How to run
+
+```bash
+npm install
+npm run dev
+```
+
+Open the browser console to watch the setup and cleanup messages.
+
+## Author
+
+Teta Aline
