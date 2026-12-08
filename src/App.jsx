@@ -1,6 +1,7 @@
 import { useState } from "react"
 import TimerCounter from "./components/TimerCounter.jsx"
 import WindowWidth from "./components/WindowWidth.jsx"
+import UserSelector from "./components/UserSelector.jsx"
 
 function App() {
   const [showWidgets, setShowWidgets] = useState(true)
@@ -23,6 +24,8 @@ function App() {
           <WindowWidth />
         </div>
       )}
+
+      <UserSelector />
     </main>
   )
 }
